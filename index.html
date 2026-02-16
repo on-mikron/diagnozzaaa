@@ -1265,16 +1265,16 @@
     
     <script>
         // ================================
-        // INICJALIZACJA SUPABASE
+        // INICJALIZACJA SUPABASE - NOWY BACKEND
         // ================================
-        const SUPABASE_URL = 'https://atopppaefkbdmrsyecun.supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF0b3BwcGFlZmtiZG1yc3llY3VuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk4OTYxMTUsImV4cCI6MjA4NTQ3MjExNX0.hp3en5PoQjUxsh_j4tWfCE1NRds5cZkLdbmQx0_K7cU';
+        const SUPABASE_URL = 'https://hhpipcuhwncgxixkrbjy.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhocGlwY3Vod25jZ3hpeGtyYmp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEwOTYxNzgsImV4cCI6MjA4NjY3MjE3OH0.ayY_6JHEzrEwu78yq8HJl7iVANNONmZXmKoX91p_UTE';
         
         // Inicjalizacja Supabase
         let supabaseClient;
         try {
             supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-            console.log('Supabase zainicjalizowany pomyślnie');
+            console.log('Supabase zainicjalizowany pomyślnie - nowy backend');
         } catch (error) {
             console.error('Błąd inicjalizacji Supabase:', error);
             // Kontynuuj bez Supabase - użyjemy localStorage jako fallback
@@ -1302,7 +1302,7 @@
         
         // Inicjalizacja po załadowaniu strony
         document.addEventListener('DOMContentLoaded', function() {
-            console.log('Strona załadowana - pełny test diagnozy (15 zadań)');
+            console.log('Strona załadowana - pełny test diagnozy (15 zadań) - nowy backend');
             
             // Inicjalizacja paska postępu
             initProgressBar();
@@ -1329,6 +1329,9 @@
             const progressBar = document.getElementById('progress-bar');
             if (!progressBar) return;
             
+            // Wyczyść pasek postępu
+            progressBar.innerHTML = '';
+            
             // Dodaj punkt dla danych ucznia
             const studentDot = document.createElement('div');
             studentDot.className = 'progress-dot current';
@@ -1351,7 +1354,7 @@
             const saveButton = document.createElement('button');
             saveButton.id = 'save-progress-btn';
             saveButton.className = 'nav-button save-button';
-            saveButton.textContent = 'Zapisz';
+            saveButton.textContent = 'Zapisz do bazy';
             saveButton.onclick = saveAllAnswersToSupabase;
             progressBar.appendChild(saveButton);
         }
@@ -1590,9 +1593,9 @@
             };
         }
         
-        // ZAPISZ WSZYSTKIE ODPOWIEDZI DO SUPABASE
+        // ZAPISZ WSZYSTKIE ODPOWIEDZI DO SUPABASE (NOWY BACKEND)
         async function saveAllAnswersToSupabase() {
-            console.log('Zapisywanie odpowiedzi do Supabase...');
+            console.log('Zapisywanie odpowiedzi do nowego backendu Supabase...');
             
             // Pokaż ładowanie
             document.getElementById('loading').style.display = 'block';
@@ -1604,6 +1607,9 @@
                 if (!supabaseClient) {
                     throw new Error('Brak połączenia z Supabase');
                 }
+                
+                // Sprawdź czy tabela istnieje, jeśli nie - utwórz ją
+                await ensureTableExists();
                 
                 // Przygotuj dane do wysłania
                 const testData = {
@@ -1617,7 +1623,7 @@
                     status: 'submitted'
                 };
                 
-                console.log('Wysyłanie danych do Supabase:', testData);
+                console.log('Wysyłanie danych do nowego backendu Supabase:', testData);
                 
                 // Wyślij dane do Supabase
                 const { data, error } = await supabaseClient
@@ -1629,7 +1635,7 @@
                 }
                 
                 // Sukces
-                console.log('Dane zapisane w Supabase:', data);
+                console.log('Dane zapisane w nowym backendzie Supabase:', data);
                 
                 // Ukryj ładowanie
                 document.getElementById('loading').style.display = 'none';
@@ -1637,7 +1643,7 @@
                 // Pokaż komunikat sukcesu
                 document.getElementById('save-message').style.display = 'block';
                 document.getElementById('save-message').innerHTML = 
-                    '<i class="fas fa-check"></i> Odpowiedzi zostały pomyślnie zapisane w bazie danych Supabase!';
+                    '<i class="fas fa-check"></i> Odpowiedzi zostały pomyślnie zapisane w nowej bazie danych Supabase!';
                 
                 // Zaktualizuj przycisk
                 updateSaveButton();
@@ -1655,7 +1661,7 @@
                 }
                 
             } catch (error) {
-                console.error('Błąd zapisu do Supabase:', error);
+                console.error('Błąd zapisu do nowego backendu Supabase:', error);
                 
                 // Ukryj ładowanie
                 document.getElementById('loading').style.display = 'none';
@@ -1663,12 +1669,37 @@
                 // Pokaż komunikat błędu
                 document.getElementById('save-error').style.display = 'block';
                 document.getElementById('save-error').innerHTML = 
-                    '<i class="fas fa-exclamation-triangle"></i> Błąd połączenia z bazą danych. Odpowiedzi zapisane lokalnie.';
+                    '<i class="fas fa-exclamation-triangle"></i> Błąd połączenia z nową bazą danych. Odpowiedzi zapisane lokalnie.';
                 
                 // Fallback: zapisz w localStorage
                 localStorage.setItem('diagnoza_backup_' + Date.now(), JSON.stringify(answers));
                 
                 alert('Odpowiedzi zostały zapisane lokalnie. Skontaktuj się z nauczycielem.');
+            }
+        }
+        
+        // Funkcja pomocnicza do utworzenia tabeli jeśli nie istnieje
+        async function ensureTableExists() {
+            try {
+                // Sprawdź czy tabela istnieje poprzez próbę zapytania
+                const { error } = await supabaseClient
+                    .from('student_answers')
+                    .select('id')
+                    .limit(1);
+                
+                // Jeśli błąd wskazuje że tabela nie istnieje, utwórz ją
+                if (error && error.message.includes('relation "student_answers" does not exist')) {
+                    console.log('Tabela student_answers nie istnieje, tworzenie...');
+                    
+                    // Użyj API do utworzenia tabeli (to wymaga odpowiednich uprawnień)
+                    const { error: createError } = await supabaseClient.rpc('create_student_answers_table');
+                    
+                    if (createError) {
+                        console.log('Nie można utworzyć tabeli automatycznie. Upewnij się, że tabela istnieje w Supabase.');
+                    }
+                }
+            } catch (e) {
+                console.log('Błąd podczas sprawdzania tabeli:', e);
             }
         }
         
